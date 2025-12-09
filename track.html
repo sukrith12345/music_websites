@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Details - SonicWave</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .track-hero {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 40px 0;
+        }
+
+        .track-hero img {
+            width: 300px;
+            height: 300px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            object-fit: cover;
+        }
+
+        .track-meta span {
+            display: inline-block;
+            background: var(--dark-light);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-right: 10px;
+            border: 1px solid var(--glass-border);
+        }
+
+        @media(max-width: 768px) {
+            .track-hero {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo"><i class="fas fa-wave-square"></i> Sonic<span>Wave</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="browse.html">Browse</a></li>
+                <li><a href="request.html">Request</a></li>
+                <li><a href="downloads.html">Downloads</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container section">
+        <div id="track-content" class="animate-fade">
+            <!-- Populated via JS -->
+            <div style="text-align: center; margin-top: 50px;">
+                <p>Loading track...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Player -->
+    <div class="sticky-player">
+        <div class="player-content">
+            <div class="track-info">
+                <img src="" class="track-thumb" alt="">
+                <div class="track-details">
+                    <h4>Select a song</h4>
+                    <p>...</p>
+                </div>
+            </div>
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="ctrl-btn prev-btn"><i class="fas fa-step-backward"></i></button>
+                    <button class="play-btn"><i class="fas fa-play"></i></button>
+                    <button class="ctrl-btn next-btn"><i class="fas fa-step-forward"></i></button>
+                </div>
+                <div class="progress-container">
+                    <span id="current-time">0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span id="total-duration">0:00</span>
+                </div>
+            </div>
+            <div class="volume-check">
+                <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1">
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/player.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const trackId = params.get('id');
+        const content = document.getElementById('track-content');
+
+        const song = songs.find(s => s.id == trackId);
+
+        if (song) {
+            content.innerHTML = `
+                <div class="track-hero">
+                    <img src="${song.cover}" alt="${song.title}">
+                    <div>
+                        <h1 style="font-size: 3rem; margin-bottom: 5px;">${song.title}</h1>
+                        <h2 class="text-muted" style="font-weight: 500; margin-bottom: 20px;">${song.artist}</h2>
+                        
+                        <div class="track-meta" style="margin-bottom: 30px;">
+                            <span>${song.genre}</span>
+                            <span>${song.duration}</span>
+                            <span>${song.album}</span>
+                            <span>${song.releaseDate}</span>
+                        </div>
+
+                        <div class="flex gap-2 mobile-flex-col">
+                            <button class="btn single-play-btn" data-id="${song.id}">
+                                <i class="fas fa-play"></i> Play Track
+                            </button>
+                            <button class="btn btn-outline" onclick="simulateDownload('${song.id}', 'MP3')">
+                                Download MP3
+                            </button>
+                            <button class="btn btn-outline" onclick="simulateDownload('${song.id}', 'FLAC')">
+                                Download FLAC
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Lyrics / Description</h3>
+                    <p class="text-muted" style="max-width: 800px; margin-top: 15px;">
+                        This is a placeholder for lyrics or a detailed description about the song. 
+                        Normally this would be fetched from a database. 
+                        <br><br>
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
+                    </p>
+                </div>
+            `;
+        } else {
+            content.innerHTML = `
+                <div style="text-align: center;">
+                    <h2>Track Not Found</h2>
+                    <a href="browse.html" class="btn">Back to Browse</a>
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

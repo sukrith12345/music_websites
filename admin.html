@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - SonicWave</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .admin-table th {
+            background: var(--dark-light);
+            color: var(--primary);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-Pending {
+            background: #f1c40f;
+            color: #000;
+        }
+
+        .status-Approved {
+            background: #2ecc71;
+            color: #000;
+        }
+
+        .status-Rejected {
+            background: #e74c3c;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo"><i class="fas fa-wave-square"></i> Sonic<span>Wave</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container section">
+        <h2 class="section-title">Admin Request Panel</h2>
+
+        <div class="card animate-fade" style="overflow-x: auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User</th>
+                        <th>Title</th>
+                        <th>Artist</th>
+                        <th>Format</th>
+                        <th>Reference</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="request-table-body">
+                    <!-- Populated via JS -->
+                </tbody>
+            </table>
+            <div id="no-requests" style="padding: 20px; text-align: center; color: var(--text-muted); display: none;">
+                No pending requests.
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Player -->
+    <div class="sticky-player">
+        <div class="player-content">
+            <div class="track-info">
+                <img src="" class="track-thumb" alt="">
+                <div class="track-details">
+                    <h4>Select a song</h4>
+                    <p>...</p>
+                </div>
+            </div>
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="ctrl-btn prev-btn"><i class="fas fa-step-backward"></i></button>
+                    <button class="play-btn"><i class="fas fa-play"></i></button>
+                    <button class="ctrl-btn next-btn"><i class="fas fa-step-forward"></i></button>
+                </div>
+                <div class="progress-container">
+                    <span id="current-time">0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span id="total-duration">0:00</span>
+                </div>
+            </div>
+            <div class="volume-check">
+                <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1">
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/player.js"></script>
+    <script>
+        const tbody = document.getElementById('request-table-body');
+        const noReq = document.getElementById('no-requests');
+
+        function renderRequests() {
+            const requests = JSON.parse(localStorage.getItem('requests')) || []; // from app.js helper context
+            tbody.innerHTML = '';
+
+            if (requests.length === 0) {
+                noReq.style.display = 'block';
+                return;
+            }
+            noReq.style.display = 'none';
+
+            requests.forEach(req => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${new Date(req.date).toLocaleDateString()}</td>
+                    <td>${req.user}</td>
+                    <td>${req.title}</td>
+                    <td>${req.artist}</td>
+                    <td>${req.format}</td>
+                    <td>${req.url ? '<a href="' + req.url + '" target="_blank">Link</a>' : '-'}</td>
+                    <td><span class="status-badge status-${req.status}">${req.status}</span></td>
+                    <td>
+                        ${req.status === 'Pending' ? `
+                            <button class="btn btn-small" style="background:#2ecc71;" onclick="updateStatus(${req.id}, 'Approved')"><i class="fas fa-check"></i></button>
+                            <button class="btn btn-small" style="background:#e74c3c;" onclick="updateStatus(${req.id}, 'Rejected')"><i class="fas fa-times"></i></button>
+                        ` : '-'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateStatus(id, newStatus) {
+            let requests = JSON.parse(localStorage.getItem('requests')) || [];
+            const idx = requests.findIndex(r => r.id === id);
+            if (idx !== -1) {
+                requests[idx].status = newStatus;
+                localStorage.setItem('requests', JSON.stringify(requests));
+                renderRequests();
+            }
+        }
+
+        // Init
+        renderRequests();
+    </script>
+</body>
+
+</html>

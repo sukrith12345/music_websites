@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SonicWave - Stream Music</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">
+        <i class="fas fa-wave-square"></i>
+        Sonic<span>Wave</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="request.html">Request</a></li>
+        <li><a href="downloads.html">Downloads</a></li>
+        <!-- Auth Links (shown if not logged in) -->
+        <div class="flex items-center gap-2" id="auth-links">
+          <li><a href="login.html" class="btn btn-small">Login</a></li>
+        </div>
+        <!-- User Links (shown if logged in) -->
+        <div class="flex items-center gap-2" id="user-links" style="display: none;">
+          <li><a href="admin.html">Admin</a></li>
+          <li class="user-menu btn btn-outline btn-small flex items-center gap-1" id="logout-btn">
+            <i class="fas fa-user"></i>
+            <span id="username-display">User</span>
+            <i class="fas fa-sign-out-alt" style="margin-left: 5px;"></i>
+          </li>
+        </div>
+      </ul>
+
+      <div class="mobile-toggle">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="section" style="padding-top: 40px;">
+    <div class="container">
+      <div class="hero mobile-flex-col" style="display: flex; gap: 40px; align-items: center;">
+        <div style="flex: 1;">
+          <h1 style="font-size: 3.5rem; line-height: 1.1; margin-bottom: 20px;">
+            Feel the <span class="text-primary">Rhythm</span> of Evaluation.
+          </h1>
+          <p class="text-muted" style="font-size: 1.1rem; margin-bottom: 30px;">
+            Stream millions of songs in high quality. Join the community and discover your new favorite tracks.
+          </p>
+          <div class="flex gap-2">
+            <a href="browse.html" class="btn">Start Listening</a>
+            <a href="request.html" class="btn btn-outline">Submit Music</a>
+          </div>
+        </div>
+        <div style="flex: 1;">
+          <!-- Simple Featured Card/Carousel Placeholder -->
+          <div class="card animate-fade" style="background: linear-gradient(145deg, #1b1e26, #0f1014);">
+            <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&q=80" class="card-img"
+              style="height: 300px; object-fit: cover;">
+            <h2>Featured: Cyber City</h2>
+            <p class="text-muted">Techno Dreams • Released Today</p>
+            <br>
+            <button class="btn card-play-btn" data-id="1"
+              style="position: static; opacity: 1; transform: none; width: auto; border-radius: 50px; padding: 10px 30px;">
+              <i class="fas fa-play"></i> Play Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Trending Section -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Trending Now</h2>
+      <div class="grid" id="trending-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px;">
+        <!-- JS will populate this -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Player -->
+  <div class="sticky-player">
+    <div class="player-content">
+      <div class="track-info">
+        <img src="" class="track-thumb" alt="">
+        <div class="track-details">
+          <h4>Select a song</h4>
+          <p>Description</p>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="control-buttons">
+          <button class="ctrl-btn"><i class="fas fa-random"></i></button>
+          <button class="ctrl-btn prev-btn"><i class="fas fa-step-backward"></i></button>
+          <button class="play-btn"><i class="fas fa-play"></i></button>
+          <button class="ctrl-btn next-btn"><i class="fas fa-step-forward"></i></button>
+          <button class="ctrl-btn"><i class="fas fa-redo"></i></button>
+        </div>
+        <div class="progress-container">
+          <span id="current-time">0:00</span>
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+          </div>
+          <span id="total-duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="volume-check">
+        <i class="fas fa-volume-up text-muted"></i>
+        <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1">
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/player.js"></script>
+  <script>
+    // Populate Homepage Grid
+    const grid = document.getElementById('trending-grid');
+    // Take first 6 songs
+    songs.slice(0, 6).forEach(song => {
+      const card = document.createElement('div');
+      card.className = 'card animate-fade';
+      card.innerHTML = `
+                <div style="position: relative;">
+                    <img src="${song.cover}" class="card-img" alt="${song.title}">
+                    <div class="card-play-btn" data-id="${song.id}">
+                        <i class="fas fa-play"></i>
+                    </div>
+                </div>
+                <h4>${song.title}</h4>
+                <p class="text-muted">${song.artist}</p>
+            `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+
+</html>

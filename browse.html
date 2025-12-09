@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse - SonicWave</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .browse-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            padding-top: 40px;
+        }
+
+        @media(max-width: 768px) {
+            .browse-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filter-group {
+            margin-bottom: 25px;
+        }
+
+        .filter-title {
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .filter-item {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .filter-item:hover,
+        .filter-item.active {
+            background: var(--dark-light);
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo"><i class="fas fa-wave-square"></i> Sonic<span>Wave</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="browse.html" class="active">Browse</a></li>
+                <li><a href="request.html">Request</a></li>
+                <li><a href="downloads.html">Downloads</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container section">
+        <div class="browse-layout">
+            <!-- Sidebar -->
+            <aside>
+                <div class="card" style="position: sticky; top: 100px;">
+                    <div class="filter-group">
+                        <input type="text" id="search-input" placeholder="Search tracks...">
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Genres</div>
+                        <div id="genre-filters">
+                            <div class="filter-item active" data-filter="all">All Genres</div>
+                            <div class="filter-item" data-filter="Electronic">Electronic</div>
+                            <div class="filter-item" data-filter="Lo-Fi">Lo-Fi</div>
+                            <div class="filter-item" data-filter="Rock">Rock</div>
+                            <div class="filter-item" data-filter="Jazz">Jazz</div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Format</div>
+                        <div id="format-filters">
+                            <div class="filter-item active" data-filter="all">Any Format</div>
+                            <div class="filter-item" data-filter="MP3">MP3</div>
+                            <div class="filter-item" data-filter="FLAC">FLAC</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main>
+                <div class="flex justify-between items-center" style="margin-bottom: 20px;">
+                    <h2>Music Library</h2>
+                    <select id="sort-select" style="width: auto;">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name">Name A-Z</option>
+                    </select>
+                </div>
+
+                <div class="grid" id="browse-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;">
+                    <!-- Content populated by JS -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Sticky Player -->
+    <div class="sticky-player">
+        <div class="player-content">
+            <div class="track-info">
+                <img src="" class="track-thumb" alt="">
+                <div class="track-details">
+                    <h4>Select a song</h4>
+                    <p>...</p>
+                </div>
+            </div>
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="ctrl-btn prev-btn"><i class="fas fa-step-backward"></i></button>
+                    <button class="play-btn"><i class="fas fa-play"></i></button>
+                    <button class="ctrl-btn next-btn"><i class="fas fa-step-forward"></i></button>
+                </div>
+                <div class="progress-container">
+                    <span id="current-time">0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span id="total-duration">0:00</span>
+                </div>
+            </div>
+            <div class="volume-check">
+                <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1">
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/player.js"></script>
+    <script>
+        // Browse Logic
+        const grid = document.getElementById('browse-grid');
+        const searchInput = document.getElementById('search-input');
+        const genreFilters = document.querySelectorAll('#genre-filters .filter-item');
+        const formatFilters = document.querySelectorAll('#format-filters .filter-item');
+        const sortSelect = document.getElementById('sort-select');
+
+        let currentGenre = 'all';
+        let currentFormat = 'all';
+        let searchQuery = '';
+
+        function renderSongs() {
+            grid.innerHTML = '';
+
+            // Filter
+            let filtered = songs.filter(song => {
+                const matchGenre = currentGenre === 'all' || song.genre === currentGenre;
+                const matchFormat = currentFormat === 'all' || song.format === currentFormat;
+                const matchSearch = song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    song.artist.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchGenre && matchFormat && matchSearch;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                const val = sortSelect.value;
+                if (val === 'newest') return new Date(b.releaseDate) - new Date(a.releaseDate);
+                if (val === 'oldest') return new Date(a.releaseDate) - new Date(b.releaseDate);
+                if (val === 'name') return a.title.localeCompare(b.title);
+            });
+
+            // Render
+            filtered.forEach(song => {
+                const card = document.createElement('div');
+                card.className = 'card animate-fade';
+                card.innerHTML = `
+                    <div style="position: relative;">
+                        <img src="${song.cover}" class="card-img" alt="${song.title}">
+                        <div class="card-play-btn" data-id="${song.id}">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div style="cursor: pointer;" onclick="window.location.href='track.html?id=${song.id}'">
+                        <h4>${song.title}</h4>
+                        <p class="text-muted">${song.artist}</p>
+                    </div>
+                    <div class="flex justify-between items-center" style="margin-top: 10px; font-size: 0.8rem;">
+                        <span class="text-primary">${song.format}</span>
+                        <button class="btn-outline btn-small" onclick="event.stopPropagation(); simulateDownload('${song.id}', '${song.format}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            player.highlightActiveTrack(); // Re-highlight if needed
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderSongs();
+        });
+
+        genreFilters.forEach(f => {
+            f.addEventListener('click', () => {
+                genreFilters.forEach(el => el.classList.remove('active'));
+                f.classList.add('active');
+                currentGenre = f.dataset.filter;
+                renderSongs();
+            });
+        });
+
+        formatFilters.forEach(f => {
+            f.addEventListener('click', () => {
+                formatFilters.forEach(el => el.classList.remove('active'));
+                f.classList.add('active');
+                currentFormat = f.dataset.filter;
+                renderSongs();
+            });
+        });
+
+        sortSelect.addEventListener('change', renderSongs);
+
+        renderSongs();
+    </script>
+</body>
+
+</html>
